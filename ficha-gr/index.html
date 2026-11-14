@@ -1691,8 +1691,44 @@
 
   // ---------------- Exportar para o Word oficial ----------------
   var aExportar = false;
+  // Lista o que falta preencher antes de poder gerar o documento
+  function camposEmFalta(f){
+    var m = [], v = function(k){ return String(f[k] == null ? "" : f[k]).trim(); }, c = f.chips || {};
+    var texto = [["gr_nome","Guarda-redes observada"],["jogo_equipas","Jogo (equipas)"],["jornada","Jornada / Competição"],
+      ["data_jogo","Data"],["hora_jogo","Hora"],["escalao","Escalão"],["gr_titular","GR titular"],
+      ["resultado","Resultado"],["local_jogo","Local do jogo"],["temperatura","Temperatura"]];
+    texto.forEach(function(t){ if(!v(t[0])) m.push(t[1]); });
+    if(!c.terreno) m.push("Terreno");
+    if(!c.periodo) m.push("Período do jogo");
+    if(!c.tempo) m.push("Tempo (condições)");
+    if(!(f.fotos && f.fotos.atleta)) m.push("Foto da atleta");
+    if(!(f.fotos && f.fotos.estadio)) m.push("Foto do estádio");
+    if(!v("aquecimento")) m.push("Aquecimento / Ativação");
+    if(!v("aspetos_positivos")) m.push("Aspetos positivos");
+    var temBaixa = false, nomesGrupo = {grupoTaticos:"Aspetos táticos", grupoTecnicos:"Aspetos técnicos", grupoMotores:"Aspetos motores", grupoPsicologico:"Perfil psicológico e disciplinar"};
+    Object.keys(RATINGS).forEach(function(g){
+      var algum = false;
+      RATINGS[g].forEach(function(p){ var n = (f.ratings || {})[p[0]]; if(n){ algum = true; if(n <= 3) temBaixa = true; } });
+      if(!algum) m.push("Avaliação 1–5: " + (nomesGrupo[g] || g));
+    });
+    if(temBaixa){
+      if(!v("aspetos_melhorar")) m.push("Aspetos a melhorar");
+      if(!v("erros_corrigir")) m.push("Erros a corrigir na semana");
+    }
+    if(!f.nota_final) m.push("Nota final");
+    if(!c.evolucao) m.push("Evolução face ao último jogo");
+    if(!v("treinador")) m.push("Treinador (observador)");
+    if(!v("data_observacao")) m.push("Data da observação");
+    return m;
+  }
+
   async function exportarWord(f){
     if(aExportar || !f) return;
+    var falta = camposEmFalta(f);
+    if(falta.length){
+      alert("⚠️ Ainda não podes gerar o Word. Falta preencher:\n\n• " + falta.join("\n• "));
+      return;
+    }
     aExportar = true;
     try{
       if(atual) persistStore(false);
