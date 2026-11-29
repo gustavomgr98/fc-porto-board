@@ -1,6 +1,6 @@
 // Service Worker — cache-first, para a Ficha de Observação GR funcionar 100% offline
 // depois de aberta uma primeira vez.
-var CACHE_NAME = "ficha-gr-fcportow-20261129090500";
+var CACHE_NAME = "ficha-gr-fcportow-20261129091000";
 var ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ var ASSETS = [
   "./docx-export.js",
   "./modelo.docx",
   "./atletas/atletas.json",
+  "./atletas/atleta-11.jpg",
   "./atletas/atleta-10.jpg",
   "./atletas/atleta-9.jpg",
   "./estadios/estadios.json",
